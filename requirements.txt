@@ -1,0 +1,11 @@
+Flask==3.1.1
+flask-cors==6.0.5
+Flask-SQLAlchemy==3.1.1
+PyMySQL==1.2.0
+SQLAlchemy==2.0.52
+pandas==2.3.1
+numpy==2.3.1
+python-dotenv==1.1.1
+reportlab==5.0.0
+openpyxl==3.1.5
+pytest==9.1.1

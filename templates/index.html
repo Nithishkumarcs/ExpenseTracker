@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker &amp; Budget Advisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-glow"></div>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L5 8.5V17.5C5 25.5 10.5 32.2 18 34C25.5 32.2 31 25.5 31 17.5V8.5L18 3Z" fill="url(#shieldGrad)" stroke="#c084fc" stroke-width="1.5"/>
+            <rect x="11" y="18" width="3" height="7" rx="1" fill="#ffffff"/>
+            <rect x="16.5" y="14" width="3" height="11" rx="1" fill="#e9d5ff"/>
+            <rect x="22" y="10" width="3" height="15" rx="1" fill="#ffffff"/>
+            <defs>
+              <linearGradient id="shieldGrad" x1="5" y1="3" x2="31" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#9333ea"/>
+                <stop offset="1" stop-color="#4c1d95"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Expense Tracker</span>
+          <span class="brand-sub">&amp; Budget Advisor</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="upload">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span>Upload Expenses</span>
+        </button>
+        <button class="nav-item" data-page="transactions">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/><line x1="7" y1="17" x2="11" y2="17"/></svg>
+          </span>
+          <span>Transactions</span>
+        </button>
+        <button class="nav-item" data-page="categories">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </span>
+          <span>Category Analysis</span>
+        </button>
+        <button class="nav-item" data-page="budgets">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <span>Budget Planner</span>
+        </button>
+        <button class="nav-item" data-page="bills">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
+          <span>Bill Reminder</span>
+          <span id="billNavBadge" class="nav-notif-badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-page="savings">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+          </span>
+          <span>Savings</span>
+        </button>
+        <button class="nav-item" data-page="family">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <span>Family Members</span>
+        </button>
+        <button class="nav-item" data-page="advisor">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6l-.7 3H9l-.7-3A7 7 0 0 1 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+          </span>
+          <span>AI Budget Advisor</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-promo">
+        <div class="promo-badge">
+          <span class="dot-green"></span>
+          <span>Smart Savings</span>
+        </div>
+        <p class="promo-sub">Plan Better. Spend Smarter.</p>
+        <svg class="promo-chart" viewBox="0 0 160 46" fill="none">
+          <defs>
+            <linearGradient id="promoGrad" x1="0" y1="0" x2="0" y2="46" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a855f7" stop-opacity="0.45"/>
+              <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M4 38 C30 34, 48 26, 75 28 C100 30, 120 14, 152 6 L152 44 L4 44 Z" fill="url(#promoGrad)"/>
+          <path d="M4 38 C30 34, 48 26, 75 28 C100 30, 120 14, 152 6" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M146 6 L153 5 L151 12" stroke="#e9d5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+      <!-- TOP HEADER -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalSearch" placeholder="Search anything..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn-quick-add" id="openQuickAddBtn" title="Add Expense or Income">+ Add Entry</button>
+          <div class="month-pill" title="Display Currency">
+            <select id="currencySelector" class="card-select" style="border:none;background:transparent;padding:0;font-weight:600;" aria-label="Select Currency">
+              <option value="INR">🇮🇳 INR (₹)</option>
+              <option value="USD">🇺🇸 USD ($)</option>
+              <option value="EUR">🇪🇺 EUR (€)</option>
+              <option value="GBP">🇬🇧 GBP (£)</option>
+              <option value="AED">🇦🇪 AED</option>
+              <option value="SGD">🇸🇬 SGD (S$)</option>
+            </select>
+          </div>
+          <div class="month-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <input type="month" id="globalMonthPicker" value="2026-12" aria-label="Select Month" />
+          </div>
+          <div class="month-pill" title="Filter by Exact Date (Day / Month / Year)">
+            <input type="date" id="globalDatePicker" style="background:transparent;border:none;color:#e2e8f0;font-family:inherit;font-size:12.5px;outline:none;color-scheme:dark;cursor:pointer;" aria-label="Select Exact Date" />
+          </div>
+          <div class="user-pill" id="userProfileBtn" title="User Settings">
+            <div class="user-avatar">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <span id="currentUserName">Nithish</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE: DASHBOARD -->
+      <main id="page-dashboard" class="page-section active">
+        <!-- B. TOP SUMMARY CARDS -->
+        <section class="summary-grid">
+          <div class="glass-card stat-card">
+            <div class="stat-icon purple-glow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Income</span>
+              <h2 class="stat-value" id="cardIncome">₹0.00</h2>
+              <span class="stat-delta positive" id="cardIncomeDelta">+0% vs last month</span>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon purple-glow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2V8z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Expenses</span>
+              <h2 class="stat-value" id="cardExpenses">₹0.00</h2>
+              <span class="stat-delta positive" id="cardExpensesDelta">+0% vs last month</span>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card limit-card">
+            <div class="stat-icon purple-glow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            </div>
+            <div class="stat-info limit-info">
+              <span class="stat-label">Limit</span>
+              <div class="limit-bar-track">
+                <div class="limit-bar-fill" id="cardLimitBar" style="width: 0%"></div>
+              </div>
+              <div class="limit-amounts">
+                <span id="cardLimitSpent">₹0.00</span>
+                <span id="cardLimitTotal">₹4,000.00</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAIN DASHBOARD BODY (Left/Center + Right Column) -->
+        <section class="dashboard-body">
+          <div class="dashboard-left">
+            <!-- ROW 2: SANKEY + AI INSIGHTS -->
+            <div class="mid-top-grid">
+              <!-- C. MAIN SANKEY BUDGET FLOW -->
+              <div class="glass-card sankey-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Spending By Category</h3>
+                    <div class="sankey-pills">
+                      <button class="pill-btn active" data-sankey-view="all" id="sankeyViewAll">View: All</button>
+                      <button class="pill-btn" data-sankey-view="budget" id="sankeyBudgetBtn">Budget</button>
+                      <button class="pill-btn" id="sankeyFilterBtn">Filter</button>
+                    </div>
+                  </div>
+                  <select id="sankeyPeriodSelect" class="card-select" aria-label="Sankey Period">
+                    <option value="month" selected>This Month</option>
+                    <option value="all">All Time</option>
+                  </select>
+                </div>
+
+                <div id="sankeyOverspendAlert" class="overspend-banner hidden"></div>
+                <div id="sankeyContainer" class="sankey-container"></div>
+                <p id="sankeyInsightText" class="sankey-insight"></p>
+              </div>
+
+              <!-- D. AI INSIGHTS PANEL -->
+              <div class="ai-insights-card">
+                <div class="ai-card-header">
+                  <span class="ai-sparkle">✦</span>
+                  <h3>AI Insights</h3>
+                </div>
+                <p class="ai-headline" id="aiInsightHeadline">Analyzing your budget...</p>
+
+                <!-- Telescope Illustration matching screenshot -->
+                <div class="ai-illustration">
+                  <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Floating coins -->
+                    <ellipse cx="165" cy="36" rx="11" ry="5" fill="#1e1b4b" fill-opacity="0.35" stroke="#1e1b4b" stroke-width="1.5"/>
+                    <ellipse cx="192" cy="52" rx="10" ry="4.5" fill="#1e1b4b" fill-opacity="0.25" stroke="#1e1b4b" stroke-width="1.5"/>
+                    <ellipse cx="148" cy="54" rx="8" ry="4" fill="#1e1b4b" fill-opacity="0.2" stroke="#1e1b4b" stroke-width="1.5"/>
+                    <!-- Bar chart on right -->
+                    <rect x="132" y="102" width="11" height="22" rx="2" fill="#1e1b4b"/>
+                    <rect x="148" y="92" width="11" height="32" rx="2" fill="#312e81"/>
+                    <rect x="164" y="80" width="11" height="44" rx="2" fill="#1e1b4b"/>
+                    <rect x="180" y="68" width="11" height="56" rx="2" fill="#1e1b4b"/>
+                    <rect x="196" y="88" width="11" height="36" rx="2" fill="#312e81"/>
+                    <!-- Upward arrow -->
+                    <path d="M126 95 L154 74 L170 80 L196 56" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Person observing with telescope -->
+                    <circle cx="72" cy="48" r="14" fill="#f5d0fe" stroke="#1e1b4b" stroke-width="2"/>
+                    <path d="M62 42 C65 32, 82 32, 85 44 C80 40, 68 40, 62 42Z" fill="#1e1b4b"/>
+                    <!-- Torso -->
+                    <path d="M46 124 C46 90, 56 68, 72 68 C88 68, 98 90, 98 124 Z" fill="#ddd6fe" stroke="#1e1b4b" stroke-width="2"/>
+                    <!-- Arm & Telescope -->
+                    <path d="M76 74 L104 54 L108 60 L82 82" fill="#c4b5fd" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+                    <polygon points="84,48 126,34 129,44 86,56" fill="#312e81" stroke="#1e1b4b" stroke-width="2"/>
+                    <rect x="124" y="33" width="6" height="12" rx="1" transform="rotate(-16 124 33)" fill="#7c3aed" stroke="#1e1b4b" stroke-width="1.5"/>
+                    <!-- Ground line -->
+                    <line x1="20" y1="125" x2="210" y2="125" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+
+                <p class="ai-status" id="aiInsightStatus">Your spending is on track!</p>
+                <button class="btn-optimize" id="optimizeBudgetBtn">Optimize Budget →</button>
+              </div>
+            </div>
+
+            <!-- ROW 3: SPENDING TREND + MONTHLY BUDGET OVERVIEW -->
+            <div class="mid-bottom-grid">
+              <!-- G. SPENDING TREND -->
+              <div class="glass-card chart-card">
+                <div class="card-header">
+                  <h3 class="card-title">Spending Trend</h3>
+                  <select id="trendPeriodSelect" class="card-select" aria-label="Spending Trend Period">
+                    <option value="week" selected>This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="year">This Year</option>
+                  </select>
+                </div>
+                <div class="chart-wrap trend-wrap">
+                  <canvas id="spendingTrendChart"></canvas>
+                </div>
+              </div>
+
+              <!-- H. MONTHLY BUDGET OVERVIEW -->
+              <div class="glass-card budget-overview-card">
+                <div class="card-header">
+                  <h3 class="card-title">Monthly Budget Overview</h3>
+                  <span class="card-badge">This Month</span>
+                </div>
+                <div class="budget-progress-row">
+                  <div class="budget-bar-track">
+                    <div class="budget-bar-fill" id="overviewProgressBar" style="width: 0%"></div>
+                  </div>
+                  <span class="budget-pct" id="overviewPct">0%</span>
+                </div>
+                <div class="budget-metrics">
+                  <div class="b-metric">
+                    <span class="b-label">Total Budget</span>
+                    <span class="b-val green" id="overviewTotalBudget">₹0</span>
+                  </div>
+                  <div class="b-metric">
+                    <span class="b-label">Spent</span>
+                    <span class="b-val red" id="overviewSpent">₹0</span>
+                  </div>
+                  <div class="b-metric">
+                    <span class="b-label">Remaining</span>
+                    <span class="b-val amber" id="overviewRemaining">₹0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ROW 4: CATEGORIES + STATISTICS -->
+            <div class="bottom-grid">
+              <!-- I. CATEGORY ANALYSIS (Donut Progress Rings) -->
+              <div class="glass-card categories-card">
+                <div class="card-header">
+                  <h3 class="card-title">Categories</h3>
+                  <select id="catWidgetPeriod" class="card-select" aria-label="Category Analysis Period">
+                    <option value="week">This Week</option>
+                    <option value="month" selected>This Month</option>
+                    <option value="all">All Time</option>
+                  </select>
+                </div>
+                <div id="categoryRingsGrid" class="category-rings-grid"></div>
+              </div>
+
+              <!-- J. STATISTICS (Weekly Income vs Expense) -->
+              <div class="glass-card statistics-card">
+                <div class="card-header">
+                  <div class="stats-title-row">
+                    <h3 class="card-title">Statistics</h3>
+                    <div class="stats-legend">
+                      <span><i class="dot-exp"></i> Expenses</span>
+                      <span><i class="dot-inc"></i> Income</span>
+                    </div>
+                  </div>
+                  <span class="card-badge">This Month</span>
+                </div>
+                <div class="chart-wrap stats-wrap">
+                  <canvas id="statisticsChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: CALENDAR + TRANSACTIONS -->
+          <aside class="dashboard-right">
+            <!-- E. CALENDAR -->
+            <div class="glass-card calendar-card">
+              <div class="card-header">
+                <h3 class="card-title">Calendar</h3>
+                <div class="cal-nav">
+                  <button id="calPrevBtn" class="cal-arrow" title="Previous Month">‹</button>
+                  <span id="calMonthLabel" class="cal-month-label">Dec 2026</span>
+                  <button id="calNextBtn" class="cal-arrow" title="Next Month">›</button>
+                </div>
+              </div>
+              <div class="cal-weekdays">
+                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+              </div>
+              <div id="calendarGrid" class="cal-grid"></div>
+              <div id="calendarDateDrawer" class="cal-drawer hidden">
+                <div class="cal-drawer-head">
+                  <span id="calDrawerDate">Selected Date</span>
+                  <button id="calDrawerClose" class="btn-text-sm">Clear</button>
+                </div>
+                <div id="calDrawerList" class="cal-drawer-list"></div>
+              </div>
+            </div>
+
+            <!-- F. TRANSACTIONS PANEL -->
+            <div class="glass-card transactions-card">
+              <div class="card-header">
+                <h3 class="card-title">Transactions</h3>
+                <button id="viewAllTxBtn" class="btn-text-sm">View All →</button>
+              </div>
+              <div id="recentTransactionsList" class="tx-list"></div>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <!-- PAGE: UPLOAD EXPENSES -->
+      <main id="page-upload" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Upload Expenses &amp; Manual Entry</h2>
+            <p class="page-sub">Import CSV or Excel (.xlsx) expense sheets or log individual expenses &amp; income.</p>
+          </div>
+          <a href="/sample_expenses.csv" class="btn-secondary" download="sample_expenses.csv" id="downloadSampleCsvBtn">Download Sample CSV</a>
+        </div>
+
+        <div class="two-col-page">
+          <!-- File Upload Card -->
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Bulk Upload (CSV / Excel)</h3>
+            <p class="muted-text">Required columns: <code>date</code>, <code>title</code>, <code>category</code>, <code>amount</code> (optional: <code>notes</code>).</p>
+            <div id="dropZone" class="drop-zone">
+              <input type="file" id="uploadFileInput" accept=".csv,.xlsx,.xls" hidden />
+              <div class="drop-icon">⬆</div>
+              <p>Drag &amp; drop your <strong>.csv</strong> or <strong>.xlsx</strong> file here, or</p>
+              <button type="button" class="btn-primary" id="browseFileBtn">Choose File</button>
+              <span id="selectedFileName" class="file-name-label">No file selected</span>
+            </div>
+            <div id="uploadStatusBanner" class="status-banner hidden"></div>
+            <div id="uploadPreviewWrap" class="hidden">
+              <div class="preview-summary" id="uploadPreviewSummary"></div>
+              <div class="table-scroll">
+                <table class="data-table" id="uploadPreviewTable">
+                  <thead>
+                    <tr><th>Row</th><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Status</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="preview-actions">
+                <button class="btn-primary" id="confirmImportBtn">Import Valid Records to MySQL</button>
+                <button class="btn-secondary" id="clearUploadBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI File Advisor (Analyzes Read/Uploaded File Before or After Import) -->
+          <div class="glass-card panel-pad advisor-shell">
+            <div class="card-header" style="margin-bottom:4px;">
+              <div>
+                <h3 class="card-title">AI File Advisor</h3>
+                <p class="muted-text" style="margin:4px 0 0;">Ask questions about your uploaded CSV/Excel data right after it is read—even before saving to database.</p>
+              </div>
+              <span class="card-badge" id="uploadAdvisorBadge">No file read yet</span>
+            </div>
+
+            <div class="advisor-prompts">
+              <button type="button" class="prompt-chip upload-advisor-chip" data-q="How much did I spend on Food in this file?">Food expense?</button>
+              <button type="button" class="prompt-chip upload-advisor-chip" data-q="Which category is highest in this file?">Highest category?</button>
+              <button type="button" class="prompt-chip upload-advisor-chip" data-q="Summarize this uploaded file">Summarize file</button>
+            </div>
+
+            <div id="uploadAdvisorMessages" class="advisor-messages" style="max-height:310px;">
+              <div class="advisor-msg bot">
+                <div class="msg-avatar">✦</div>
+                <div class="msg-bubble">
+                  Upload a CSV or Excel file on the left. Once the rows are read, ask me anything (e.g., <em>"How much did I spend on Food?"</em>) and I will analyze the read data immediately!
+                </div>
+              </div>
+            </div>
+
+            <form id="uploadAdvisorForm" class="advisor-input-row">
+              <button type="button" id="uploadAdvisorMicBtn" class="btn-mic" title="Speak your question">🎤</button>
+              <input type="text" id="uploadAdvisorInput" placeholder="Ask or speak about the uploaded file (e.g., Food expense)..." required />
+              <button type="submit" class="btn-primary">Analyze</button>
+            </form>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: TRANSACTIONS -->
+      <main id="page-transactions" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>All Transactions</h2>
+            <p class="page-sub">Search, filter, edit, and delete expenses and income records.</p>
+          </div>
+          <button class="btn-primary" id="txPageAddBtn">+ Add Transaction</button>
+        </div>
+
+        <div class="glass-card panel-pad">
+          <div class="filters-bar">
+            <input type="text" id="txSearchInput" placeholder="Search by title or category..." />
+            <select id="txTypeFilter">
+              <option value="all">All Types</option>
+              <option value="expense">Expenses Only</option>
+              <option value="income">Income Only</option>
+            </select>
+            <select id="txCategoryFilter">
+              <option value="">All Categories</option>
+            </select>
+            <input type="date" id="txDateFilter" />
+            <button class="btn-secondary" id="txResetFilters">Reset</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Title / Source</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allTransactionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: CATEGORY ANALYSIS -->
+      <main id="page-categories" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Category Analysis</h2>
+            <p class="page-sub">Deep dive into category breakdowns, month-over-month changes, and custom categories.</p>
+          </div>
+        </div>
+
+        <div class="cat-top-cards" id="catAnalysisHighlight"></div>
+
+        <div class="two-col-page">
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Category Breakdown</h3>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Category</th><th>Spent</th><th>Share</th><th>Prev Month</th><th>MoM Change</th></tr>
+                </thead>
+                <tbody id="catAnalysisTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Create New Category</h3>
+            <p class="muted-text">New categories automatically appear as new branches in the Sankey budget flow.</p>
+            <form id="createCategoryForm" class="form-grid">
+              <div class="form-group full">
+                <label>Category Name</label>
+                <input type="text" id="newCatName" placeholder="e.g., Healthcare, Travel" required />
+              </div>
+              <div class="form-group">
+                <label>Flow Color</label>
+                <input type="color" id="newCatColor" value="#a855f7" />
+              </div>
+              <div class="form-group">
+                <label>Icon Tag</label>
+                <select id="newCatIcon">
+                  <option value="tag">Tag</option>
+                  <option value="utensils">Food</option>
+                  <option value="shopping-cart">Groceries</option>
+                  <option value="car">Transport</option>
+                  <option value="shopping-bag">Shopping</option>
+                  <option value="zap">Utilities</option>
+                  <option value="book-open">Education</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary full">Add Category</button>
+            </form>
+            <div id="categoryBadgesList" class="cat-badges-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: BUDGET PLANNER -->
+      <main id="page-budgets" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Budget Planner (Future Month Estimator)</h2>
+            <p class="page-sub">Plan next month's expected expenses (e.g., Jan 2027) separately without mixing them with current expenses.</p>
+          </div>
+          <div class="month-pill" title="Select Future Month to Plan">
+            <span style="font-size:12px;color:#c084fc;font-weight:600;">Plan Month:</span>
+            <input type="month" id="planMonthInput" value="2027-01" aria-label="Select Planning Month" />
+          </div>
+        </div>
+
+        <div id="plannerSummaryGrid" class="cat-top-cards"></div>
+
+        <div class="two-col-page">
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Pre-Plan Expected Expense</h3>
+            <div class="advisor-prompts" style="margin-top:10px;">
+              <button type="button" class="prompt-chip plan-preset" data-title="House Rent" data-cat="House Rent">🏠 House Rent</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Electricity Bill" data-cat="Electricity Bill">⚡ Electricity Bill</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Gas Cylinder / PNG" data-cat="Gas">🔥 Gas</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Food & Dining" data-cat="Food">🍔 Food</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Transportation & Fuel" data-cat="Transportation">🚗 Transportation</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Groceries" data-cat="Groceries">🛒 Groceries</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Water Bill" data-cat="Water">💧 Water</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Mobile Recharge" data-cat="Mobile Bills">📱 Mobile Bills</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Wi-Fi & Subscriptions" data-cat="Wi-Fi & Subscription">🌐 Wi-Fi &amp; Subs</button>
+              <button type="button" class="prompt-chip plan-preset" data-title="Mutual Funds SIP" data-cat="Mutual Funds">📈 Mutual Funds</button>
+            </div>
+            <form id="plannedExpenseForm" class="form-grid">
+              <div class="form-group full">
+                <label>Planned Expense Name</label>
+                <input type="text" id="planTitle" placeholder="e.g., House Rent, Electricity Bill, Food" required />
+              </div>
+              <div class="form-group">
+                <label>Planned Category</label>
+                <select id="planCategory">
+                  <option value="House Rent">House Rent</option>
+                  <option value="Electricity Bill">Electricity Bill</option>
+                  <option value="Gas">Gas</option>
+                  <option value="Food">Food</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="Groceries">Groceries</option>
+                  <option value="Water">Water</option>
+                  <option value="Mobile Bills">Mobile Bills</option>
+                  <option value="Wi-Fi & Subscription">Wi-Fi &amp; Subscription</option>
+                  <option value="Mutual Funds">Mutual Funds</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Estimated Amount (₹)</label>
+                <input type="number" step="0.01" min="1" id="planAmount" placeholder="6500" required />
+              </div>
+              <div class="form-group full">
+                <label>Notes (optional)</label>
+                <input type="text" id="planNotes" placeholder="Expected estimate for selected month" />
+              </div>
+              <button type="submit" class="btn-primary full">Add to Month Plan</button>
+            </form>
+          </div>
+
+          <div class="glass-card panel-pad">
+            <div class="card-header">
+              <h3 class="card-title">Planned Expenses for <span id="planMonthHeading">2027-01</span></h3>
+              <span class="card-badge" id="planTotalBadge">Total: ₹0.00</span>
+            </div>
+            <div class="table-scroll" style="margin-top:8px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Expense</th><th>Category</th><th>Estimated (₹)</th><th>Action</th></tr>
+                </thead>
+                <tbody id="plannedExpensesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Existing Dashboard Budget Limits (kept separate below) -->
+        <div class="two-col-page" style="margin-top:18px;">
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Set / Update Dashboard Budget Limit</h3>
+            <form id="budgetForm" class="form-grid">
+              <div class="form-group full">
+                <label>Budget Scope</label>
+                <select id="budgetCategorySelect"></select>
+              </div>
+              <div class="form-group">
+                <label>Month</label>
+                <input type="month" id="budgetMonthInput" value="2026-12" required />
+              </div>
+              <div class="form-group">
+                <label>Budget Amount (₹)</label>
+                <input type="number" step="1" min="1" id="budgetAmountInput" placeholder="35000" required />
+              </div>
+              <button type="submit" class="btn-primary full">Save Budget Limit</button>
+            </form>
+          </div>
+
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Active Monthly Budget Limits</h3>
+            <div id="budgetsListContainer" class="budgets-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: BILL REMINDER -->
+      <main id="page-bills" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Bill Reminder</h2>
+            <p class="page-sub">Track upcoming bills like EB Bill, Phone Recharge, Rent, and Wi-Fi so you never miss a due date.</p>
+          </div>
+        </div>
+
+        <div id="billUrgentBanner" class="overspend-banner hidden" style="margin-bottom:14px;"></div>
+        <div id="billsSummaryGrid" class="cat-top-cards"></div>
+
+        <div class="two-col-page">
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Add Bill Reminder</h3>
+            <div class="advisor-prompts" style="margin-top:10px;">
+              <button type="button" class="prompt-chip bill-preset" data-title="Water Bill" data-type="Water">💧 Water</button>
+              <button type="button" class="prompt-chip bill-preset" data-title="Mobile Bills" data-type="Mobile Bills">📱 Mobile Bills</button>
+              <button type="button" class="prompt-chip bill-preset" data-title="House Rent" data-type="House Rent">🏠 House Rent</button>
+              <button type="button" class="prompt-chip bill-preset" data-title="Electricity Bill" data-type="Electricity Bills">⚡ Electricity</button>
+              <button type="button" class="prompt-chip bill-preset" data-title="Fuel / Petrol" data-type="Fuels">⛽ Fuels</button>
+              <button type="button" class="prompt-chip bill-preset" data-title="Wi-Fi & Subscription" data-type="Wi-Fi & Subscription">🌐 Wi-Fi &amp; Subs</button>
+              <button type="button" class="prompt-chip bill-preset" data-title="Mutual Funds SIP" data-type="Mutual Funds">📈 Mutual Funds</button>
+            </div>
+            <form id="billReminderForm" class="form-grid">
+              <div class="form-group full">
+                <label>Bill Name</label>
+                <input type="text" id="billTitle" placeholder="e.g., House Rent, Electricity Bill, Mutual Funds SIP" required />
+              </div>
+              <div class="form-group">
+                <label>Bill Category</label>
+                <select id="billType">
+                  <option value="Water">Water</option>
+                  <option value="Mobile Bills">Mobile Bills</option>
+                  <option value="House Rent">House Rent</option>
+                  <option value="Electricity Bills">Electricity Bills</option>
+                  <option value="Fuels">Fuels</option>
+                  <option value="Wi-Fi & Subscription">Wi-Fi &amp; Subscription</option>
+                  <option value="Mutual Funds">Mutual Funds</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" step="0.01" min="1" id="billAmount" placeholder="1450" required />
+              </div>
+              <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="billDueDate" required />
+              </div>
+              <div class="form-group">
+                <label>Frequency</label>
+                <select id="billFrequency">
+                  <option value="Monthly">Monthly (30-day cycle)</option>
+                  <option value="One-time">One-time</option>
+                  <option value="Quarterly">Quarterly</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label>Notes (optional)</label>
+                <input type="text" id="billNotes" placeholder="Consumer no., plan details, SIP folio, etc." />
+              </div>
+              <button type="submit" class="btn-primary full">Save Bill Reminder</button>
+            </form>
+          </div>
+
+          <div class="glass-card panel-pad">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Upcoming &amp; Predicted Bills (30-Day View)</h3>
+                <p class="muted-text" style="margin:4px 0 0;">Shows due dates 30 days in advance so you can reserve funds right after salary credit.</p>
+              </div>
+              <div class="sankey-pills" style="margin-top:0;">
+                <button type="button" class="pill-btn active" id="billsTabUpcoming">Upcoming &amp; Predicted</button>
+                <button type="button" class="pill-btn" id="billsTabAll">All / Paid</button>
+              </div>
+            </div>
+            <div class="table-scroll" style="margin-top:10px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Bill</th><th>Due Date</th><th>Amount</th><th>Status (30d)</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="billsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: SAVINGS -->
+      <main id="page-savings" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Savings &amp; Investments</h2>
+            <p class="page-sub">Set aside Monthly Savings (e.g., ₹1,000), Mutual Funds SIP, Emergency Fund, Fixed Deposits, and Goal Savings.</p>
+          </div>
+        </div>
+
+        <div id="savingsSummaryGrid" class="cat-top-cards"></div>
+
+        <div class="two-col-page">
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Add Savings Entry</h3>
+            <div class="advisor-prompts" style="margin-top:10px;">
+              <button type="button" class="prompt-chip savings-preset" data-title="Monthly Savings Vault" data-type="Monthly Savings" data-amount="1000">💰 Monthly Savings (₹1,000)</button>
+              <button type="button" class="prompt-chip savings-preset" data-title="Mutual Funds SIP" data-type="Mutual Funds" data-amount="3000">📈 Mutual Funds SIP</button>
+              <button type="button" class="prompt-chip savings-preset" data-title="Emergency Fund" data-type="Emergency Fund" data-amount="2000">🛡️ Emergency Fund</button>
+              <button type="button" class="prompt-chip savings-preset" data-title="Fixed Deposit / RD" data-type="Fixed Deposit / RD" data-amount="5000">🏦 FD / RD</button>
+              <button type="button" class="prompt-chip savings-preset" data-title="Digital Gold" data-type="Gold" data-amount="1500">🪙 Digital Gold</button>
+              <button type="button" class="prompt-chip savings-preset" data-title="Goal Savings" data-type="Goal Savings" data-amount="2500">🎯 Goal Savings</button>
+            </div>
+            <form id="savingsForm" class="form-grid">
+              <div class="form-group full">
+                <label>Savings Name</label>
+                <input type="text" id="savTitle" placeholder="e.g., Monthly ₹1,000 Savings, Nifty 50 SIP" required />
+              </div>
+              <div class="form-group">
+                <label>Savings Option</label>
+                <select id="savType">
+                  <option value="Monthly Savings">Monthly Savings</option>
+                  <option value="Mutual Funds">Mutual Funds / SIP</option>
+                  <option value="Emergency Fund">Emergency Fund</option>
+                  <option value="Fixed Deposit / RD">Fixed Deposit / RD</option>
+                  <option value="Gold">Gold / Digital Gold</option>
+                  <option value="Goal Savings">Goal Savings</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount Saved (₹)</label>
+                <input type="number" step="0.01" min="1" id="savAmount" placeholder="1000" required />
+              </div>
+              <div class="form-group">
+                <label>Target Goal (₹, optional)</label>
+                <input type="number" step="0.01" min="0" id="savTarget" placeholder="12000" />
+              </div>
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="savDate" required />
+              </div>
+              <div class="form-group">
+                <label>Frequency</label>
+                <select id="savFrequency">
+                  <option value="Monthly">Monthly</option>
+                  <option value="One-time">One-time</option>
+                  <option value="Weekly">Weekly</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Notes (optional)</label>
+                <input type="text" id="savNotes" placeholder="Folio no., bank, goal note..." />
+              </div>
+              <button type="submit" class="btn-primary full">Save to Savings Vault</button>
+            </form>
+          </div>
+
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Savings Portfolio &amp; History</h3>
+            <div id="savingsTypePills" class="cat-badges-list" style="margin-top:10px;margin-bottom:12px;"></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Title</th><th>Option</th><th>Saved</th><th>Goal Progress</th><th>Action</th></tr>
+                </thead>
+                <tbody id="savingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: FAMILY MEMBERS -->
+      <main id="page-family" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Family Members &amp; Shared Expenses</h2>
+            <p class="page-sub">Track family spending, member contributions, and remaining amounts covered from your budget.</p>
+          </div>
+          <label class="toggle-pill" title="Toggle between Combined Family Expenses and Individual Only">
+            <span id="familyScopeLabel">Mode: Family + Individual</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="familyScopeToggle" checked />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div id="familySummaryGrid" class="cat-top-cards"></div>
+
+        <div class="two-col-page">
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Add Family Member</h3>
+            <div class="advisor-prompts" style="margin-top:10px;">
+              <button type="button" class="prompt-chip family-preset" data-relation="Spouse">💑 Spouse</button>
+              <button type="button" class="prompt-chip family-preset" data-relation="Parent">👨‍👩 Parent</button>
+              <button type="button" class="prompt-chip family-preset" data-relation="Child">🧒 Child</button>
+              <button type="button" class="prompt-chip family-preset" data-relation="Sibling">🧑 Sibling</button>
+            </div>
+            <form id="familyMemberForm" class="form-grid">
+              <div class="form-group full">
+                <label>Member Name</label>
+                <input type="text" id="famName" placeholder="e.g., Priya, Karthik, Amma" required />
+              </div>
+              <div class="form-group">
+                <label>Relation</label>
+                <select id="famRelation">
+                  <option value="Spouse">Spouse</option>
+                  <option value="Parent">Parent</option>
+                  <option value="Child">Child</option>
+                  <option value="Sibling">Sibling</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Badge Color</label>
+                <input type="color" id="famColor" value="#06b6d4" />
+              </div>
+              <div class="form-group">
+                <label>How much spent? (₹)</label>
+                <input type="number" step="10" min="0" id="famSpent" placeholder="e.g., 5000" required />
+              </div>
+              <div class="form-group">
+                <label>Their Contribution (₹)</label>
+                <input type="number" step="10" min="0" id="famContrib" placeholder="e.g., 2000" required />
+              </div>
+              <button type="submit" class="btn-primary full">+ Add Member to Family</button>
+            </form>
+          </div>
+
+          <div class="glass-card panel-pad">
+            <h3 class="card-title">Family Roster &amp; Monthly Spending</h3>
+            <div class="table-scroll" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Member</th><th>Relation</th><th>Spent</th><th>Contributed</th><th>From Owner</th><th>Share</th><th>Action</th></tr>
+                </thead>
+                <tbody id="familyMembersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- PAGE: AI BUDGET ADVISOR -->
+      <main id="page-advisor" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>AI Budget Advisor</h2>
+            <p class="page-sub">Powered by Groq AI &amp; Pandas analyzing your actual database transactions — type or use Voice.</p>
+          </div>
+          <label class="toggle-pill" title="Speak AI responses aloud">
+            <span>🔊 Voice Reply</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="voiceReplyToggle" checked />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="glass-card panel-pad advisor-shell">
+          <div class="advisor-prompts">
+            <button class="prompt-chip" data-q="Where am I spending the most?">Where am I spending the most?</button>
+            <button class="prompt-chip" data-q="Which category has increased this month?">Which category has increased this month?</button>
+            <button class="prompt-chip" data-q="How can I reduce my expenses?">How can I reduce my expenses?</button>
+            <button class="prompt-chip" data-q="Am I exceeding my budget?">Am I exceeding my budget?</button>
+            <button class="prompt-chip" data-q="Give me a monthly financial summary.">Give me a monthly financial summary.</button>
+            <button class="prompt-chip" data-q="Predict my next month expenses">Predict my next month expenses</button>
+          </div>
+
+          <div id="advisorMessages" class="advisor-messages">
+            <div class="advisor-msg bot">
+              <div class="msg-avatar">✦</div>
+              <div class="msg-bubble">
+                Ask me anything about your spending, budget utilization, category spikes, or savings opportunities. All answers are computed directly from your MySQL transaction records.
+              </div>
+            </div>
+          </div>
+
+          <form id="advisorForm" class="advisor-input-row">
+            <button type="button" id="advisorMicBtn" class="btn-mic" title="Speak your question (e.g., How much did I spend on Food?)">🎤</button>
+            <input type="text" id="advisorQuestionInput" placeholder="Ask or speak about your finances (e.g., How much I spent in food?)" required />
+            <button type="submit" class="btn-primary">Analyze</button>
+          </form>
+        </div>
+      </main>
+
+      <!-- PAGE: REPORTS -->
+      <main id="page-reports" class="page-section">
+        <div class="page-header">
+          <div>
+            <h2>Financial Reports</h2>
+            <p class="page-sub">Monthly expense, income, category, and budget utilization summaries with CSV &amp; PDF export.</p>
+          </div>
+          <div class="report-export-btns">
+            <button class="btn-secondary" id="exportCsvBtn">Export CSV</button>
+            <button class="btn-primary" id="exportPdfBtn">Export PDF</button>
+          </div>
+        </div>
+
+        <div id="reportsSummaryGrid" class="summary-grid"></div>
+
+        <div class="glass-card panel-pad">
+          <h3 class="card-title">Monthly Category &amp; Transaction Report</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th></tr>
+              </thead>
+              <tbody id="reportTransactionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK ADD / EDIT TRANSACTION -->
+  <div id="txModal" class="modal hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h3 id="txModalTitle">Add Transaction</h3>
+        <button class="modal-close" id="closeTxModal">&times;</button>
+      </div>
+      <form id="modalTxForm" class="form-grid">
+        <input type="hidden" id="modalTxId" />
+        <div class="form-group full" id="modalTxTypeGroup">
+          <label>Type</label>
+          <select id="modalTxType">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Title / Source</label>
+          <input type="text" id="modalTxTitle" required />
+        </div>
+        <div class="form-group">
+          <label>Amount ($)</label>
+          <input type="number" step="0.01" min="0.01" id="modalTxAmount" required />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="modalTxDate" required />
+        </div>
+        <div class="form-group full" id="modalTxCategoryGroup">
+          <label>Category</label>
+          <select id="modalTxCategory"></select>
+        </div>
+        <div class="form-group full" id="modalTxMemberGroup">
+          <label>Paid By (Family Member)</label>
+          <select id="modalTxMember"></select>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <input type="text" id="modalTxNotes" />
+        </div>
+        <button type="submit" class="btn-primary full">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USER PROFILE / SETTINGS -->
+  <div id="userModal" class="modal hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h3>Account &amp; Profile</h3>
+        <button class="modal-close" id="closeUserModal">&times;</button>
+      </div>
+      <div id="userAccountBadge" class="status-banner success" style="margin-top:0;margin-bottom:12px;">
+        User ID #1 • Active Session
+      </div>
+      <form id="userSettingsForm" class="form-grid">
+        <div class="form-group full">
+          <label>Display Name</label>
+          <input type="text" id="userSettingsName" required />
+        </div>
+        <div class="form-group full">
+          <label>Monthly Spending Limit (₹)</label>
+          <input type="number" step="10" min="100" id="userSettingsLimit" required />
+        </div>
+        <button type="submit" class="btn-primary full">Update Profile</button>
+      </form>
+      <div style="border-top:1px solid var(--border-light);margin-top:14px;padding-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" style="flex:1" id="openFamilyFromUserBtn">+ Add Family Members</button>
+        <button type="button" class="btn-secondary" style="flex:1" id="openAuthModalBtn">Switch / Create Account</button>
+        <button type="button" class="btn-danger-sm" style="padding:9px 14px;font-size:13px;" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN / REGISTER ACCOUNT -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Sign In / Create Account</h3>
+        <button class="modal-close" id="closeAuthModal">&times;</button>
+      </div>
+      <div class="sankey-pills" style="margin-bottom:12px;">
+        <button type="button" class="pill-btn active" id="authTabRegister">Create New Account</button>
+        <button type="button" class="pill-btn" id="authTabLogin">Sign In</button>
+      </div>
+
+      <!-- Register Form -->
+      <form id="registerAccountForm" class="form-grid">
+        <div class="form-group full">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="e.g., Arjun Kumar" required />
+        </div>
+        <div class="form-group full">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="arjun@example.com" required />
+        </div>
+        <div class="form-group full">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password" required />
+        </div>
+        <div class="form-group">
+          <label>Monthly Salary (₹)</label>
+          <input type="number" step="100" min="0" id="regSalary" placeholder="40000" required />
+        </div>
+        <div class="form-group">
+          <label>Monthly Limit (₹)</label>
+          <input type="number" step="100" min="100" id="regLimit" placeholder="35000" required />
+        </div>
+        <button type="submit" class="btn-primary full">Create Account &amp; Start Tracking</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="loginAccountForm" class="form-grid hidden">
+        <div class="form-group full">
+          <label>Email or Name</label>
+          <input type="text" id="loginIdentifier" placeholder="nithish@expensetracker.local or Nithish" required />
+        </div>
+        <div class="form-group full">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Password (demo: demo1234)" required />
+        </div>
+        <button type="submit" class="btn-primary full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/sankey.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/calendar.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
